@@ -2,3 +2,7 @@
 title: 'Drop Voicemail'
 openapi: 'POST /dropVoicemail'
 ---
+
+### Prerecorded voicemail
+
+Once recorded sends are enabled for your organization, pass the active `recordingId` for the clip version you want to play. Get the ID by [registering a recording](/api-reference/endpoint/Register-Voicemail-Recording), then reuse it for later drops while that version is active. Use `message` for generated speech. An HTTP 200 receipt means the provider accepted that individual submission. Carrier delivery is a later outcome. If the request times out or returns HTTP 502 with `outcome: "unknown"`, reconcile the submission before making another request. A recorded send can return a receipt ID with an unknown outcome. Keep that ID for support.

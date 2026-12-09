@@ -875,6 +875,187 @@
         }
       }
     },
+    "/voicemail-recordings/upload-session": {
+      "post": {
+        "summary": "Create a voicemail recording upload session",
+        "description": "Request a five-minute upload grant for an approved MP3 or WAV. POST the exact file bytes to the returned URL using the upload token and content type. The upload response supplies the recording ID.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/CwTimestamp"
+          },
+          {
+            "$ref": "#/components/parameters/CwSignature"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "clipKey",
+                  "format",
+                  "sha256"
+                ],
+                "properties": {
+                  "clipKey": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9]{0,47}$"
+                  },
+                  "format": {
+                    "type": "string",
+                    "enum": [
+                      "mp3",
+                      "wav"
+                    ]
+                  },
+                  "sha256": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$",
+                    "description": "SHA-256 of the exact binary upload, encoded as lowercase hexadecimal."
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Upload session created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "uploadUrl",
+                    "uploadMethod",
+                    "contentType",
+                    "uploadToken",
+                    "expiresAt"
+                  ],
+                  "properties": {
+                    "uploadUrl": {
+                      "type": "string",
+                      "format": "uri"
+                    },
+                    "uploadMethod": {
+                      "type": "string",
+                      "enum": [
+                        "POST"
+                      ]
+                    },
+                    "contentType": {
+                      "type": "string",
+                      "enum": [
+                        "audio/mpeg",
+                        "audio/wav"
+                      ]
+                    },
+                    "uploadToken": {
+                      "type": "string",
+                      "description": "Short-lived bearer credential scoped to this upload."
+                    },
+                    "expiresAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid registration fields"
+          },
+          "401": {
+            "description": "Authentication failed"
+          },
+          "403": {
+            "description": "Sandbox keys cannot register recordings"
+          },
+          "503": {
+            "description": "Recording registration is unavailable"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimitExceeded"
+          }
+        }
+      }
+    },
+    "/voicemail-recordings/{recordingId}": {
+      "get": {
+        "summary": "Get voicemail recording status",
+        "description": "Get the status of a recording registered through this API for your organization.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "recordingId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/CwTimestamp"
+          },
+          {
+            "$ref": "#/components/parameters/CwSignature"
+          }
+        ],
+        "responses": {
+          "403": {
+            "description": "A live API key is required."
+          },
+          "503": {
+            "description": "Recording lookup is temporarily unavailable."
+          },
+          "200": {
+            "description": "Recording status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "recordingId",
+                    "status"
+                  ],
+                  "properties": {
+                    "recordingId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "pending",
+                        "active",
+                        "failed",
+                        "retired"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid recording ID"
+          },
+          "401": {
+            "description": "Authentication failed"
+          },
+          "404": {
+            "description": "Recording unavailable to this caller"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimitExceeded"
+          }
+        }
+      }
+    },
     "/dropVoicemail": {
       "post": {
         "summary": "Drop a voicemail",
@@ -886,7 +1067,10 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["phoneNumber", "message", "callbackNumber"],
+                "required": [
+                  "phoneNumber",
+                  "callbackNumber"
+                ],
                 "properties": {
                   "phoneNumber": {
                     "type": "string",
@@ -905,25 +1089,89 @@
                   "voiceGender": {
                     "type": "string",
                     "description": "Gender of the voice to use for the voicemail",
-                    "enum": ["male", "female"]
+                    "enum": [
+                      "male",
+                      "female"
+                    ]
+                  },
+                  "recordingId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "An approved recording version belonging to your organization. Requires recorded sends in this environment."
+                  }
+                },
+                "oneOf": [
+                  {
+                    "required": [
+                      "message"
+                    ],
+                    "not": {
+                      "required": [
+                        "recordingId"
+                      ]
+                    }
+                  },
+                  {
+                    "required": [
+                      "recordingId"
+                    ],
+                    "not": {
+                      "anyOf": [
+                        {
+                          "required": [
+                            "message"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "voiceGender"
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              "examples": {
+                "text": {
+                  "summary": "Generate audio from text",
+                  "value": {
+                    "phoneNumber": "+18768828822",
+                    "message": "Hello, this is an important message regarding your account...",
+                    "callbackNumber": "+18768828823",
+                    "voiceGender": "female"
+                  }
+                },
+                "recording": {
+                  "summary": "Use an approved recording",
+                  "value": {
+                    "phoneNumber": "+12025550188",
+                    "callbackNumber": "+12025550177",
+                    "recordingId": "4423e9a2-053a-4e5a-a11a-7dc3d6f3af4c"
                   }
                 }
-              },
-              "example": {
-                "phoneNumber": "+18768828822",
-                "message": "Hello, this is an important message regarding your account...",
-                "callbackNumber": "+18768828823",
-                "voiceGender": "female"
               }
             }
           }
         },
         "responses": {
+          "403": {
+            "description": "Recorded submissions require an enabled billing configuration for your organization."
+          },
+          "422": {
+            "description": "The provider declined the request before submission."
+          },
+          "502": {
+            "description": "Submission is unknown. A recorded send can include the saved submission receipt ID for reconciliation. Check the outcome before retrying."
+          },
+          "503": {
+            "description": "The API returned a retryable not_submitted outcome. No provider submission occurred."
+          },
           "429": {
             "$ref": "#/components/responses/RateLimitExceeded"
           },
           "200": {
-            "description": "Voicemail sent successfully",
+            "description": "Submission accepted and a receipt recorded",
             "content": {
               "application/json": {
                 "schema": {
@@ -931,7 +1179,20 @@
                   "properties": {
                     "message": {
                       "type": "string",
-                      "example": "Voicemail delivered successfully"
+                      "example": "Voicemail dropped successfully"
+                    },
+                    "receipt": {
+                      "type": "object",
+                      "required": [
+                        "id"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "description": "Identifies this submission."
+                        }
+                      }
                     }
                   }
                 }

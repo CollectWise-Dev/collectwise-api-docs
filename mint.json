@@ -77,6 +77,8 @@
     {
       "group": "Communications",
       "pages": [
+        "api-reference/endpoint/Register-Voicemail-Recording",
+        "api-reference/endpoint/Get-Voicemail-Recording-Status",
         "api-reference/endpoint/Drop-Voicemail",
         "api-reference/endpoint/Get-Clean-Numbers",
         "api-reference/endpoint/RPC-Call",
