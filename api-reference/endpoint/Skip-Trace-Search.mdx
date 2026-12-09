@@ -11,9 +11,8 @@ Searches for one debtor and returns what is new. Read the [Skip Trace Overview](
 |---|---|---|
 | `reference_id` | Yes | Your account number, 1-64 printable characters. Returned unchanged on the result |
 | `skip_types` | No | What to return. Defaults to `["phone", "address"]` |
-| `first_name`, `last_name` | Depends | Required by every identity rule except SSN only on a full search. Up to 64 characters each |
+| `first_name`, `last_name` | Yes | Every search needs both. Up to 64 characters each |
 | `middle_name` | No | Up to 64 characters |
-| `ssn` | Depends | 9 digits; dashes and spaces are removed. Full search only; ignored on contact search |
 | `dob` | No | `YYYY-MM-DD` or `M/D/YYYY`. A date on or before `1901-01-01` is treated as a placeholder and ignored |
 | `address` | Depends | `line1`, `unit`, `city`, `state` (2 letters), `zip` (5 or 9 digits). Needs a `zip`, or a `city` and `state` |
 | `phones` | No | Up to 5 numbers you already have, 10 digits each. They are used to find the person and are returned in `known_phones`, not `phones` |
@@ -21,7 +20,7 @@ Searches for one debtor and returns what is new. Read the [Skip Trace Overview](
 | `max_phones`, `max_addresses` | No | 1-10. How many new phone numbers and addresses to return |
 | `force` | No | `true` runs and bills a fresh search instead of returning a stored result from the last 30 days |
 
-"Depends" fields are required in the combinations listed under [What you need to send](/api-reference/Skip-Trace-Overview#what-you-need-to-send). Unknown fields are rejected with `400`.
+"Depends" fields are required in the combinations listed under [What you need to send](/api-reference/Skip-Trace-Overview#what-you-need-to-send). Unknown fields are rejected with `400`. That includes `ssn`: Skip Trace does not take a Social Security number.
 
 ## Examples
 
@@ -33,7 +32,7 @@ Full search with every check:
   "skip_types": ["phone", "address", "bankruptcy", "deceased"],
   "first_name": "ALEX",
   "last_name": "EXAMPLE",
-  "ssn": "123-45-6789",
+  "dob": "1980-01-31",
   "address": { "line1": "123 MAIN ST", "city": "MCKINNEY", "state": "TX", "zip": "75070" },
   "phones": ["2025550101"]
 }

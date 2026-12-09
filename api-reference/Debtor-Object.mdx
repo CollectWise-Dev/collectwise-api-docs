@@ -24,7 +24,7 @@ The Debtor object contains the following properties:
 - **state**: `string` – State of the debtor
 - **zipCode**: `string` – ZIP code of the debtor
 - **county**: `string` – County of the debtor
-- **ssn**: `string` – Social Security Number of the debtor
+- **ssn**: `string` – Read only. The last four digits of the debtor's Social Security number, or an empty string when none is on file. Do not send this field: a create or update request that includes `ssn` is rejected with `400`.
 - **lastPayDate**: `string (date)` – Date of the last payment made by the debtor
 - **chargeOffDate**: `string (date)` – Date when the debt was charged off, if applicable
 - **interestDue**: `number` – Amount of interest due on the debt

@@ -2929,10 +2929,6 @@
             "type": "string",
             "description": "YYYY-MM-DD or M/D/YYYY. On or before 1901-01-01 is ignored as a placeholder."
           },
-          "ssn": {
-            "type": "string",
-            "description": "9 digits; dashes and spaces are removed. Full search only; ignored on contact search."
-          },
           "address": {
             "$ref": "#/components/schemas/SkipTraceAddressInput"
           },
@@ -2970,7 +2966,7 @@
             "default": false
           }
         },
-        "description": "Minimum identity: full search needs an ssn, or first_name and last_name plus dob or address. Contact search needs first_name and last_name plus a phone, an email, or an address with line1 and zip. A bankruptcy-only contact search needs first_name and last_name plus an address with line1 and a zip or city and state."
+        "description": "Minimum identity: full search needs first_name and last_name plus dob or address. Contact search needs first_name and last_name plus a phone, an email, or an address with line1 and zip. A bankruptcy-only contact search needs first_name and last_name plus an address with line1 and a zip or city and state."
       },
       "SkipTracePhone": {
         "type": "object",
@@ -3742,10 +3738,6 @@
             "type": "string",
             "description": "County of the debtor"
           },
-          "ssn": {
-            "type": "string",
-            "description": "Social Security Number of the debtor"
-          },
           "lastPayDate": {
             "type": "string",
             "format": "date",
@@ -3851,10 +3843,6 @@
           "zipCode": {
             "type": "string",
             "description": "Updated ZIP code of the debtor"
-          },
-          "ssn": {
-            "type": "string",
-            "description": "Updated Social Security Number of the debtor"
           },
           "lastPayDate": {
             "type": "string",
@@ -3970,7 +3958,8 @@
           },
           "ssn": {
             "type": "string",
-            "description": "Social Security Number of the debtor"
+            "readOnly": true,
+            "description": "Last four digits of the debtor's Social Security number, or an empty string when none is on file."
           },
           "lastPayDate": {
             "type": "string",
