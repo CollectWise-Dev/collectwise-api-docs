@@ -1,0 +1,22 @@
+---
+title: 'Register a Voicemail Recording'
+openapi: 'POST /voicemails/recordings/uploads'
+---
+
+When recording registration is enabled, use a live API key to upload a clip once and reuse its `recordingId` for subsequent voicemail drops. Uploading confirms your organization's approval to send that recording. Use this for reusable voicemail audio such as an approved greeting. CollectWise stores the clip at a stable URL and uses it when sending the voicemail. Anyone with that URL can access the audio.
+
+1. Calculate the SHA-256 digest of the exact MP3 or WAV file you will upload. The maximum file size is 10 MiB.
+2. Request an upload session with your API key and, if required, your usual request signature. Send the digest, the file format, and a clip key such as `greeting`. The key starts with a lowercase letter and has up to 48 lowercase letters or digits.
+3. Within five minutes, send the file bytes in a `POST` to the returned `uploadUrl`. Set `Authorization: Bearer <uploadToken>` and use the returned `contentType`. Send raw bytes rather than a multipart form. Keep your public API key on the public API host.
+4. Save the `recordingId` and `status` returned by the upload service. A new registration returns HTTP 201. Repeating an active registration of the same key and bytes returns HTTP 200 and the same ID. Uploading different bytes under the same key activates a new ID and retires the previous ID. A superseded version returns HTTP 409. Use an active recording ID when requesting a drop.
+
+```json
+{
+  "recordingId": "4423e9a2-053a-4e5a-a11a-7dc3d6f3af4c",
+  "status": "active"
+}
+```
+
+If the file upload returns HTTP 503 with `BUSY`, wait for the interval in `Retry-After`, then retry the upload with the same clip key and file bytes. Request a fresh upload session if the token has expired.
+
+You can [look up the recording's status](/api-reference/endpoint/Get-Voicemail-Recording-Status) or [send a voicemail](/api-reference/endpoint/Drop-Voicemail).
