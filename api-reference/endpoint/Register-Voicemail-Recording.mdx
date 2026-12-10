@@ -17,4 +17,6 @@ When recording registration is enabled, use a live API key to upload a clip once
 }
 ```
 
+If the file upload returns HTTP 503 with `BUSY`, wait for the interval in `Retry-After`, then retry the upload with the same clip key and file bytes. Request a fresh upload session if the token has expired.
+
 You can [look up the recording's status](/api-reference/endpoint/Get-Voicemail-Recording-Status) or [send a voicemail](/api-reference/endpoint/Drop-Voicemail).
