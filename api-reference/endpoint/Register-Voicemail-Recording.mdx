@@ -1,14 +1,14 @@
 ---
-title: 'Register a Voicemail Recording'
+title: 'Upload a Voicemail Recording'
 openapi: 'POST /voicemails/recordings/uploads'
 ---
 
-When recording registration is enabled, use a live API key to upload a clip once and reuse its `recordingId` for subsequent voicemail drops. Uploading confirms your organization's approval to send that recording. Use this for reusable voicemail audio such as an approved greeting. CollectWise stores the clip at a stable URL and uses it when sending the voicemail. Anyone with that URL can access the audio.
+Once recording uploads are enabled for your organization, use a live API key to upload a clip once and reuse its `recordingId` for later voicemail drops. Uploading confirms your organization's approval to send that recording. Use this for reusable voicemail audio such as an approved greeting. CollectWise stores the clip at a stable URL and uses it when sending the voicemail. Anyone with that URL can access the audio.
 
 1. Calculate the SHA-256 digest of the exact MP3 or WAV file you will upload. The maximum file size is 10 MiB.
-2. Request an upload session with your API key and, if required, your usual request signature. Send the digest, the file format, and a clip key such as `greeting`. The key starts with a lowercase letter and has up to 48 lowercase letters or digits.
+2. Start an upload with your API key and, if required, your usual request signature. Send the digest, the file format, and a clip key such as `greeting`. The key starts with a lowercase letter and has up to 48 lowercase letters or digits.
 3. Within five minutes, send the file bytes in a `POST` to the returned `uploadUrl`. Set `Authorization: Bearer <uploadToken>` and use the returned `contentType`. Send raw bytes rather than a multipart form. Keep your public API key on the public API host.
-4. Save the `recordingId` and `status` returned by the upload service. A new registration returns HTTP 201. Repeating an active registration of the same key and bytes returns HTTP 200 and the same ID. Uploading different bytes under the same key activates a new ID and retires the previous ID. A superseded version returns HTTP 409. Use an active recording ID when requesting a drop.
+4. Save the `recordingId` and `status` returned by the upload. Use an active recording ID when requesting a drop.
 
 ```json
 {
@@ -17,6 +17,30 @@ When recording registration is enabled, use a live API key to upload a clip once
 }
 ```
 
-If the file upload returns HTTP 503 with `BUSY`, wait for the interval in `Retry-After`, then retry the upload with the same clip key and file bytes. Request a fresh upload session if the token has expired.
+### Repeating or replacing an upload
+
+- **New clip:** the upload returns HTTP 201 with a new `recordingId`.
+- **Same clip key and same bytes:** the upload returns HTTP 200 with the same `recordingId`. This is also how to recover an ID you lost: start a new upload with the same clip key, format and digest, and upload the same file again.
+- **Same clip key, different bytes:** the upload activates a new `recordingId` and retires the previous one. A retired ID can no longer be used for drops.
+- **Bytes of a version that has since been replaced:** the upload returns HTTP 409.
+
+### Upload errors
+
+These are returned by the `uploadUrl`, not by this endpoint.
+
+| Status | `error` | What to do |
+|---|---|---|
+| 400 | `RECORDING_DIGEST_MISMATCH` | The bytes don't match the `sha256` you sent. Recalculate the digest and start a new upload. |
+| 401 | `INVALID_UPLOAD_GRANT` | The token is missing, invalid or expired. Start a new upload. |
+| 408 | `UPLOAD_TIMEOUT` | The file didn't arrive in time. Retry the upload. |
+| 409 | `RECORDING_SUPERSEDED` | These bytes belong to a version that was replaced. Upload the current audio instead. |
+| 413 | `RECORDING_TOO_LARGE` | The file is over 10 MiB. |
+| 415 | `INVALID_RECORDING_TYPE` | The `Content-Type` doesn't match the format you requested. Use the returned `contentType`. |
+| 422 | `INVALID_RECORDING` | The file isn't valid MP3 or WAV audio. |
+| 429 | `RATE_LIMITED` | Wait for the interval in `Retry-After`, then retry. |
+| 503 | `BUSY` | Wait for the interval in `Retry-After`, then retry with the same clip key and bytes. |
+| 503 | `RECORDING_PROCESSING_UNAVAILABLE` or `UPLOAD_UNAVAILABLE` | Temporary. Retry later with the same clip key and bytes. |
+
+Retrying with the same clip key and bytes is always safe: it never creates a second recording. If the token has expired, start a new upload first.
 
 You can [look up the recording's status](/api-reference/endpoint/Get-Voicemail-Recording-Status) or [send a voicemail](/api-reference/endpoint/Drop-Voicemail).

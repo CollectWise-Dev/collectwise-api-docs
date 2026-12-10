@@ -967,16 +967,16 @@
             }
           },
           "400": {
-            "description": "Invalid registration fields"
+            "description": "Invalid clipKey, format or sha256"
           },
           "401": {
             "description": "Authentication failed"
           },
           "403": {
-            "description": "Sandbox keys cannot register recordings"
+            "description": "Sandbox keys cannot upload recordings"
           },
           "503": {
-            "description": "Recording registration is unavailable"
+            "description": "Recording uploads are unavailable"
           },
           "429": {
             "$ref": "#/components/responses/RateLimitExceeded"
@@ -987,7 +987,7 @@
     "/voicemails/recordings/{recordingId}": {
       "get": {
         "summary": "Get voicemail recording status",
-        "description": "Get the status of a recording registered through this API for your organization.",
+        "description": "Get the status of a recording your organization uploaded through this API.",
         "parameters": [
           {
             "in": "path",
