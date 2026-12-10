@@ -1162,7 +1162,30 @@
             "description": "The provider declined the request before submission."
           },
           "502": {
-            "description": "Submission is unknown. A recorded send can include the saved submission receipt ID for reconciliation. Check the outcome before retrying."
+            "description": "Submission is unknown. A recorded send can include the saved submission receipt ID for reconciliation. Check the outcome before retrying.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["outcome", "receipt"],
+                  "properties": {
+                    "outcome": { "type": "string", "enum": ["unknown"] },
+                    "retryable": { "type": "boolean", "enum": [false] },
+                    "receipt": {
+                      "oneOf": [
+                        { "type": "object", "required": ["id"], "properties": { "id": { "type": "string", "format": "uuid" } } },
+                        { "type": "null" }
+                      ]
+                    }
+                  }
+                },
+                "example": {
+                  "outcome": "unknown",
+                  "retryable": false,
+                  "receipt": { "id": "0f8b6b2e-1c1a-4c8e-9d2f-6a3b5c7d9e10" }
+                }
+              }
+            }
           },
           "503": {
             "description": "The API returned a retryable not_submitted outcome. No provider submission occurred."
