@@ -1172,10 +1172,10 @@
                     "outcome": { "type": "string", "enum": ["unknown"] },
                     "retryable": { "type": "boolean", "enum": [false] },
                     "receipt": {
-                      "oneOf": [
-                        { "type": "object", "required": ["id"], "properties": { "id": { "type": "string", "format": "uuid" } } },
-                        { "type": "null" }
-                      ]
+                      "type": "object",
+                      "nullable": true,
+                      "required": ["id"],
+                      "properties": { "id": { "type": "string", "format": "uuid" } }
                     }
                   }
                 },
