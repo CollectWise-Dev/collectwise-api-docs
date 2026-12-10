@@ -44,7 +44,11 @@ Run the checks with Node.js and Python 3 (standard library only):
 
 ```bash
 node --test tests/signing-examples.test.cjs
+npx mint@4.2.83 openapi-check api-reference/openapi.json
 ```
+
+The second command validates the OpenAPI file the way Mintlify does. If it fails,
+every endpoint page on the site renders empty. CI runs both.
 
 The tests extract and execute the code shown in the MDX page, using synthetic
 vectors without making API calls. API server-verification tests remain in the
