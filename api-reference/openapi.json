@@ -875,7 +875,7 @@
         }
       }
     },
-    "/voicemail-recordings/upload-session": {
+    "/voicemails/recordings/uploads": {
       "post": {
         "summary": "Create a voicemail recording upload session",
         "description": "Request a five-minute upload grant for an approved MP3 or WAV. POST the exact file bytes to the returned URL using the upload token and content type. The upload response supplies the recording ID.",
@@ -984,7 +984,7 @@
         }
       }
     },
-    "/voicemail-recordings/{recordingId}": {
+    "/voicemails/recordings/{recordingId}": {
       "get": {
         "summary": "Get voicemail recording status",
         "description": "Get the status of a recording registered through this API for your organization.",

@@ -1,6 +1,6 @@
 ---
 title: 'Register a Voicemail Recording'
-openapi: 'POST /voicemail-recordings/upload-session'
+openapi: 'POST /voicemails/recordings/uploads'
 ---
 
 When recording registration is enabled, use a live API key to upload a clip once and reuse its `recordingId` for subsequent voicemail drops. Uploading confirms your organization's approval to send that recording. Use this for reusable voicemail audio such as an approved greeting. CollectWise stores the clip at a stable URL so the voicemail provider can play it. Anyone with that URL can access the audio.
