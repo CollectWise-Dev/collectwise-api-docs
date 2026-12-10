@@ -1159,7 +1159,7 @@
             "description": "Recorded submissions require an enabled billing configuration for your organization."
           },
           "422": {
-            "description": "The provider declined the request before submission."
+            "description": "The request was declined before submission."
           },
           "502": {
             "description": "Submission is unknown. A recorded send can include the saved submission receipt ID for reconciliation. Check the outcome before retrying.",
@@ -1188,7 +1188,7 @@
             }
           },
           "503": {
-            "description": "The API returned a retryable not_submitted outcome. No provider submission occurred."
+            "description": "The API returned a retryable not_submitted outcome. No submission occurred."
           },
           "429": {
             "$ref": "#/components/responses/RateLimitExceeded"

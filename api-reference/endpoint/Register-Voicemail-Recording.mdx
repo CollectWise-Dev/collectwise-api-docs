@@ -3,7 +3,7 @@ title: 'Register a Voicemail Recording'
 openapi: 'POST /voicemails/recordings/uploads'
 ---
 
-When recording registration is enabled, use a live API key to upload a clip once and reuse its `recordingId` for subsequent voicemail drops. Uploading confirms your organization's approval to send that recording. Use this for reusable voicemail audio such as an approved greeting. CollectWise stores the clip at a stable URL so the voicemail provider can play it. Anyone with that URL can access the audio.
+When recording registration is enabled, use a live API key to upload a clip once and reuse its `recordingId` for subsequent voicemail drops. Uploading confirms your organization's approval to send that recording. Use this for reusable voicemail audio such as an approved greeting. CollectWise stores the clip at a stable URL and uses it when sending the voicemail. Anyone with that URL can access the audio.
 
 1. Calculate the SHA-256 digest of the exact MP3 or WAV file you will upload. The maximum file size is 10 MiB.
 2. Request an upload session with your API key and, if required, your usual request signature. Send the digest, the file format, and a clip key such as `greeting`. The key starts with a lowercase letter and has up to 48 lowercase letters or digits.
