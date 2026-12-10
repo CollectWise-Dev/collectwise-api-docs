@@ -17,3 +17,15 @@ jobs:
         with:
           python-version: '3.x'
       - run: node --test tests/signing-examples.test.cjs
+  openapi-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      # Mintlify renders every endpoint page from this one file and drops them all
+      # when it fails validation (#28: an OpenAPI 3.1 type: null in a 3.0.1 spec).
+      - run: npx --yes mint@4.2.83 openapi-check api-reference/openapi.json
+        env:
+          PUPPETEER_SKIP_DOWNLOAD: 'true'
