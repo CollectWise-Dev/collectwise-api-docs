@@ -2885,7 +2885,9 @@
         "type": "object",
         "additionalProperties": false,
         "required": [
-          "reference_id"
+          "reference_id",
+          "first_name",
+          "last_name"
         ],
         "properties": {
           "reference_id": {
