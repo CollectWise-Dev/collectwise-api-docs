@@ -36,7 +36,6 @@ Your organization is set up for one of two search types. The search type decides
 | Email addresses | Not available | Up to 5 new |
 | Bankruptcy filings | Available | Available |
 | Death records and relatives | Available | Not available |
-| Search by SSN | Available, including SSN only | Not available. An SSN is accepted and ignored |
 | Match score (0-100) | Not returned | Returned as `match_score` when contact details matched |
 
 ## Choosing what comes back
@@ -165,13 +164,15 @@ A living person returns `is_deceased: false`; that is a completed check. `source
 
 | Search type | Minimum identity |
 |---|---|
-| Full search | An `ssn`, **or** a `first_name` and `last_name` plus a `dob` or an `address` |
+| Full search | A `first_name` and `last_name` plus a `dob` or an `address` |
 | Contact search | A `first_name` and `last_name` plus at least one of: a phone in `phones`, an email in `emails`, or an `address` with `line1` and `zip` |
 | Contact search, bankruptcy only | A `first_name` and `last_name` plus an `address` with `line1` and a `zip` or `city` and `state` |
 
+Skip Trace does not take a Social Security number. A request that includes `ssn` is rejected with `400`, and nothing is searched or billed.
+
 Sending more than the minimum improves the chance of a match. In practice:
 
-- **Full search:** an SSN finds the person on its own. Without one, include a ZIP code or phone number; a name and date of birth alone rarely confirm a match.
+- **Full search:** include a ZIP code or phone number with the name. A name and date of birth alone rarely confirm a match.
 - **Contact search:** a match is accepted only when the person found shares your ZIP code, a phone number or an email address. Send everything you have, best first: only the first phone and first email are used to search.
 
 ## How a match is decided
@@ -189,13 +190,9 @@ Sending more than the minimum improves the chance of a match. In practice:
 
 | Code | Meaning |
 |---|---|
-| `ssn` | You sent an SSN and no last name. The person is the owner of that SSN. Compare `match.name` with your records: a mistyped SSN still finds a real person |
-| `a` | You sent an SSN, and the first and last names you sent agree with the owner of that SSN |
 | `b` | The last name and full date of birth agree |
 | `c` | The last name and first name agree, and the person shares your ZIP code or a phone number |
 | `name`, `zip`, `phone`, `email`, `address` | Contact search: the names agree and the person shares the listed items with your request |
-
-When you send an SSN together with a name that does not belong to that SSN, the result is `no_hit`, so you never receive someone else's data.
 
 `match` carries the confirmed person. `match.name`, `match.dob` and `match.age` are that person's values, not an echo of what you sent. `match.person_id` identifies the matched person. A contact search also returns `score` inside `match`, the same 0-100 value as `match_score`.
 
@@ -231,7 +228,7 @@ A sandbox API key never reaches the live data source and is never billed. It ret
 
 | Search type | How to get a `hit` |
 |---|---|
-| Full search | Send `first_name: "ALEX"`, `last_name: "EXAMPLE"` with `dob: "1980-01-31"`, `address: { "zip": "75070" }`, or an SSN ending in `6789` |
+| Full search | Send `first_name: "ALEX"`, `last_name: "EXAMPLE"` with `dob: "1980-01-31"` or `address: { "zip": "75070" }` |
 | Contact search | Any name, with a phone, email or street address and ZIP. The test person takes the name and contact details you send |
 
 A full search on the sandbox:
