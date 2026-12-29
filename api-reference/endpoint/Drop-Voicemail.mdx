@@ -3,9 +3,36 @@ title: 'Drop Voicemail'
 openapi: 'POST /dropVoicemail'
 ---
 
-### Prerecorded voicemail
+### Choose one source
 
-Once recorded sends are enabled for your organization, pass the active `recordingId` for the clip version you want to play. Get the ID by [uploading a recording](/api-reference/endpoint/Register-Voicemail-Recording), then reuse it for later drops while that version is active. Use `message` for generated speech. An HTTP 200 receipt means CollectWise accepted that individual submission. Delivery to the recipient is a later outcome. If the request times out or returns HTTP 502 with `outcome: "unknown"`, reconcile the submission before making another request. A recorded send can return a receipt ID with an unknown outcome. Keep that ID for support.
+Send `phoneNumber` and `callbackNumber` in E.164 format. Use `message` for generated speech. For recorded sends, [upload a recording](/api-reference/endpoint/Register-Voicemail-Recording) and use one of these options once your organization has access.
+
+- Use `recordingId` for a specific active version. Send only that ID and the two phone numbers.
+- Use `audioRecordingName` for the active version of a public upload. Send the original `clipKey` or its exact zero-prefixed registry key. A replacement can change which version a later request selects. A filename or audio URL is invalid.
+
+Only the named form accepts the optional client reference `accountId` and the duration hint `audioDurationSeconds` for recorded sends. CollectWise uses the measured recording length for billing.
+
+### Retry a named recording safely
+
+Send an `Idempotency-Key` header containing `rvm1:` followed by 64 lowercase hexadecimal digits. Use a unique key for each intended drop within your organization. Only named requests with this exact key format reserve the key. A missing or malformed header provides no duplicate protection. Generated speech and `recordingId` requests ignore this header.
+
+1. **HTTP 200** means the submission was accepted. Save the receipt and do not resend. Delivery occurs separately.
+2. **HTTP 503** permits a retry only when the body contains both `outcome: "not_submitted"` and `retryable: true`. Wait before retrying with the same key and unchanged request body. A confirmed refusal releases the reservation and the next attempt creates a new receipt.
+3. **HTTP 502, an unknown outcome, a timeout or a lost response** means you should stop and reconcile with CollectWise. Keep any receipt ID. A reserved key can return `unknown` without returning the earlier receipt. Changing keys could cause a duplicate send.
+4. **A permanent rejection** with `retryable: false` must never be retried automatically.
+
+A retryable refusal looks like this.
+
+```json
+{
+  "outcome": "not_submitted",
+  "code": "RECORDING_SUBMISSION_UNAVAILABLE",
+  "retryable": true,
+  "receipt": null
+}
+```
+
+An uncertain result can include a receipt.
 
 ```json
 {

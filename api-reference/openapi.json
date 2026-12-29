@@ -1059,7 +1059,7 @@
     "/dropVoicemail": {
       "post": {
         "summary": "Drop a voicemail",
-        "description": "Sends an automated voicemail to the specified phone number",
+        "description": "Submit generated speech, an active recording ID or a named public upload. A receipt confirms submission. Delivery is a separate outcome.",
         "requestBody": {
           "description": "Voicemail details",
           "required": true,
@@ -1098,6 +1098,24 @@
                     "type": "string",
                     "format": "uuid",
                     "description": "An approved recording version belonging to your organization. Requires recorded sends in this environment."
+                  },
+                  "audioRecordingName": {
+                    "type": "string",
+                    "pattern": "^(?:[a-z][a-z0-9]{0,47}|0[0-9]{1,63})$",
+                    "description": "Original public upload clipKey or exact zero-prefixed registry key. Resolves the active version for your organization."
+                  },
+                  "accountId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 255,
+                    "pattern": "^[^\\x00-\\x1f\\x7f]+$",
+                    "description": "Optional client reference for a named recording."
+                  },
+                  "audioDurationSeconds": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 3600,
+                    "description": "Optional duration hint for a named recording. Billing uses the measured length."
                   }
                 },
                 "oneOf": [
@@ -1106,29 +1124,50 @@
                       "message"
                     ],
                     "not": {
-                      "required": [
-                        "recordingId"
-                      ]
-                    }
-                  },
-                  {
-                    "required": [
-                      "recordingId"
-                    ],
-                    "not": {
                       "anyOf": [
                         {
                           "required": [
-                            "message"
+                            "recordingId"
                           ]
                         },
                         {
                           "required": [
-                            "voiceGender"
+                            "audioRecordingName"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "audioDurationSeconds"
                           ]
                         }
                       ]
                     }
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "recordingId"
+                    ],
+                    "properties": {
+                      "phoneNumber": {},
+                      "callbackNumber": {},
+                      "recordingId": {}
+                    },
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "audioRecordingName"
+                    ],
+                    "properties": {
+                      "phoneNumber": {},
+                      "callbackNumber": {},
+                      "audioRecordingName": {},
+                      "accountId": {},
+                      "audioDurationSeconds": {}
+                    },
+                    "additionalProperties": false
                   }
                 ]
               },
@@ -1149,6 +1188,16 @@
                     "callbackNumber": "+12025550177",
                     "recordingId": "4423e9a2-053a-4e5a-a11a-7dc3d6f3af4c"
                   }
+                },
+                "named": {
+                  "summary": "Use the current public upload by name",
+                  "value": {
+                    "phoneNumber": "+12025550188",
+                    "callbackNumber": "+12025550177",
+                    "audioRecordingName": "welcome",
+                    "accountId": "example-01",
+                    "audioDurationSeconds": 12
+                  }
                 }
               }
             }
@@ -1159,36 +1208,99 @@
             "description": "Recorded submissions require an enabled billing configuration for your organization."
           },
           "422": {
-            "description": "The request was declined before submission."
+            "description": "Permanent rejection. Do not retry automatically."
           },
           "502": {
-            "description": "Submission is unknown. A recorded send can include the saved submission receipt ID for reconciliation. Check the outcome before retrying.",
+            "description": "Unknown outcome or key already reserved. Do not resend. Reconcile with CollectWise using any receipt ID.",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["outcome", "receipt"],
+                  "required": [
+                    "outcome",
+                    "receipt"
+                  ],
                   "properties": {
-                    "outcome": { "type": "string", "enum": ["unknown"] },
-                    "retryable": { "type": "boolean", "enum": [false] },
+                    "outcome": {
+                      "type": "string",
+                      "enum": [
+                        "unknown"
+                      ]
+                    },
+                    "retryable": {
+                      "type": "boolean",
+                      "enum": [
+                        false
+                      ]
+                    },
                     "receipt": {
                       "type": "object",
                       "nullable": true,
-                      "required": ["id"],
-                      "properties": { "id": { "type": "string", "format": "uuid" } }
+                      "required": [
+                        "id"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        }
+                      }
                     }
                   }
                 },
                 "example": {
                   "outcome": "unknown",
                   "retryable": false,
-                  "receipt": { "id": "0f8b6b2e-1c1a-4c8e-9d2f-6a3b5c7d9e10" }
+                  "receipt": {
+                    "id": "0f8b6b2e-1c1a-4c8e-9d2f-6a3b5c7d9e10"
+                  }
                 }
               }
             }
           },
           "503": {
-            "description": "The API returned a retryable not_submitted outcome. No submission occurred."
+            "description": "Retry a named recording with the same key and body only after an explicit retryable non-submission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "outcome",
+                    "code",
+                    "retryable",
+                    "receipt"
+                  ],
+                  "properties": {
+                    "outcome": {
+                      "type": "string",
+                      "enum": [
+                        "not_submitted"
+                      ]
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "retryable": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "receipt": {
+                      "type": "object",
+                      "nullable": true,
+                      "description": "Null when no submission occurred."
+                    }
+                  }
+                },
+                "example": {
+                  "outcome": "not_submitted",
+                  "code": "RECORDING_SUBMISSION_UNAVAILABLE",
+                  "retryable": true,
+                  "receipt": null
+                }
+              }
+            }
           },
           "429": {
             "$ref": "#/components/responses/RateLimitExceeded"
@@ -1249,6 +1361,16 @@
           },
           {
             "$ref": "#/components/parameters/CwSignature"
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Named recordings only. Use a unique key per intended drop. A missing or unrecognized format provides no protection. Reuse the same key and body only after an explicit retryable non-submission.",
+            "schema": {
+              "type": "string",
+              "pattern": "^rvm1:[a-f0-9]{64}$"
+            }
           }
         ]
       }
