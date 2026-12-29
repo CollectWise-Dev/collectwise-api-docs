@@ -1464,7 +1464,7 @@
     "/call/{callId}/recording": {
       "get": {
         "summary": "Get Call Recording",
-        "description": "Retrieve call recording with optional transcript and analysis data. For calls handled by CollectWise's voice agents (call ids starting with AJ_), the response carries a link that works for 5 minutes (ask again for a new one), one entry in recordings for each part of the call (a call that went to the payment step has a before and an after part), and no transcript or analysis; format, include_transcript and include_analysis are ignored. While a part is still being saved the answer is 202 with retry_after_seconds.",
+        "description": "Retrieve call recording with optional transcript and analysis data. For calls handled by CollectWise's voice agents (call ids starting with AJ_), the response carries a link that works for 5 minutes (ask again for a new one), one entry in recordings for each part of the call (a call that went to the payment step has a before and an after part, any other call has one part), and no transcript or analysis; format, include_transcript and include_analysis are ignored. While a part is still being saved the answer is 202 with retry_after_seconds.",
         "parameters": [
           {
             "name": "callId",
@@ -4115,7 +4115,7 @@
             "items": {
               "type": "object",
               "properties": {
-                "part": { "type": "string", "enum": ["before", "after", "call"], "description": "before or after the payment step; call when the call has one file" },
+                "part": { "type": "string", "enum": ["before", "after", "call"], "description": "The call's first session is before and its second (after a payment step) is after. A call without a payment step has one entry, before" },
                 "recording_url": { "type": "string" },
                 "expires_at": { "type": "string", "format": "date-time" }
               }
