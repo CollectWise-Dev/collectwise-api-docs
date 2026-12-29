@@ -1464,7 +1464,7 @@
     "/call/{callId}/recording": {
       "get": {
         "summary": "Get Call Recording",
-        "description": "Retrieve call recording with optional transcript and analysis data",
+        "description": "Retrieve call recording with optional transcript and analysis data. For calls handled by CollectWise's voice agents (call ids starting with AJ_), the response carries a link that works for 5 minutes (ask again for a new one), one entry in recordings for each part of the call (a call that went to the payment step has a before and an after part, any other call has one part), and no transcript or analysis; format, include_transcript and include_analysis are ignored. While a part is still being saved the answer is 202 with retry_after_seconds.",
         "parameters": [
           {
             "name": "callId",
@@ -1527,6 +1527,20 @@
               }
             }
           },
+          "202": {
+            "description": "The recording is still being saved (voice agent calls only). Ask again after retry_after_seconds.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": { "type": "string", "enum": ["processing"] },
+                    "retry_after_seconds": { "type": "integer" }
+                  }
+                }
+              }
+            }
+          },
           "400": {
             "description": "Bad Request - Invalid parameters",
             "content": {
@@ -1548,7 +1562,27 @@
             }
           },
           "404": {
-            "description": "Not Found - Call ID not found",
+            "description": "Not Found - Call ID not found, or no recording available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "The recording service could not be reached (voice agent calls only)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Recordings are not available for voice agent calls right now",
             "content": {
               "application/json": {
                 "schema": {
@@ -4068,7 +4102,24 @@
         "properties": {
           "recording_url": {
             "type": "string",
-            "description": "URL to the audio recording file"
+            "description": "URL to the audio recording file. For a voice agent call, the first part's link, which works for 5 minutes"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When recording_url stops working (voice agent calls only)"
+          },
+          "recordings": {
+            "type": "array",
+            "description": "One entry for each part of a voice agent call, in order (voice agent calls only)",
+            "items": {
+              "type": "object",
+              "properties": {
+                "part": { "type": "string", "enum": ["before", "after", "call"], "description": "The call's first session is before and its second (after a payment step) is after. A call without a payment step has one entry, before" },
+                "recording_url": { "type": "string" },
+                "expires_at": { "type": "string", "format": "date-time" }
+              }
+            }
           },
           "transcript": {
             "type": "string",
