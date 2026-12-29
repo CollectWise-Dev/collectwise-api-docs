@@ -1464,7 +1464,7 @@
     "/call/{callId}/recording": {
       "get": {
         "summary": "Get Call Recording",
-        "description": "Retrieve call recording with optional transcript and analysis data. For calls handled by CollectWise's voice agents (call ids starting with AJ_), the response carries a link that works for 5 minutes (ask again for a new one), one entry in recordings for each part of the call (a call that went to the payment step has a before and an after part, any other call has one part), and no transcript or analysis; format, include_transcript and include_analysis are ignored. While a part is still being saved the answer is 202 with retry_after_seconds.",
+        "description": "Retrieve call recording with optional transcript and analysis data. For calls handled by CollectWise's voice agents (call ids starting with AJ_), the response carries a link that works for 5 minutes (ask again for a new one), one entry in recordings for each part of the call (a call that went to the payment step has a before and an after part, any other call has one part), and no transcript or analysis (include_transcript and include_analysis are ignored). Only format=standard is available; any other format answers 400. While a part is still being saved the answer is 202 with retry_after_seconds.",
         "parameters": [
           {
             "name": "callId",
